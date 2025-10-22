@@ -10,6 +10,7 @@ namespace Pubs.API.Interfaces
         Task UpdatePublisherAsync(string id, UpdatePublisherDto publisherDto);
         Task DeletePublisherAsync(string id);
         Task<IEnumerable<TitleDto>> GetPublisherTitlesAsync(string publisherId);
+        Task<bool> SaveChangesAsync();
     }
 }
 

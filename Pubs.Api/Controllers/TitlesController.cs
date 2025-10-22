@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Pubs.Api.DTOs;
 using Pubs.API.Interfaces;
-
 
 namespace Pubs.API.Controllers
 {
@@ -22,26 +20,37 @@ namespace Pubs.API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<TitleDto>> GetTitle(string id)
         {
-            var title = await _titleService.GetTitleByIdAsync(id);
-            return title == null ? (ActionResult<TitleDto>)NotFound() : (ActionResult<TitleDto>)Ok(title);
+            try
+            {
+                var title = await _titleService.GetTitleByIdAsync(id);
+                return Ok(title);
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         [HttpPost]
-        public async Task<ActionResult<TitleDto>> CreateTitle(CreateTitleDto titleDto)
+        public async Task<ActionResult<TitleDto>> CreateTitle([FromBody] CreateTitleDto titleDto)
         {
             try
             {
                 var createdTitle = await _titleService.CreateTitleAsync(titleDto);
                 return CreatedAtAction(nameof(GetTitle), new { id = createdTitle.TitleId }, createdTitle);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erro interno: {ex.Message}");
             }
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTitle(string id, CreateTitleDto titleDto)
+        public async Task<IActionResult> UpdateTitle(string id, [FromBody] CreateTitleDto titleDto)
         {
             try
             {
@@ -70,9 +79,13 @@ namespace Pubs.API.Controllers
             {
                 return NotFound(ex.Message);
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erro interno: {ex.Message}");
             }
         }
     }

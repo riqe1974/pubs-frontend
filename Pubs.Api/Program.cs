@@ -1,57 +1,55 @@
-
-using Pubs.Api.Extensions;
-using Pubs.Api.Filters;
-using Pubs.Api.Middlewares;
+using Microsoft.EntityFrameworkCore;
 using Pubs.API.Data;
+using Pubs.API.Services;
+using Pubs.API.Interfaces;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configura os serviços.
-builder.Services.AddControllers(options =>
-{
-    options.Filters.Add<ApiExceptionFilterAttribute>();
-});
+// Add services to the container.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+        options.JsonSerializerOptions.WriteIndented = true;
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Configura as extensões
-builder.Services.ConfigureDbContext(builder.Configuration);
-builder.Services.ConfigureServices();
-builder.Services.ConfigureCors();
+// Database Context (SQL Server - banco PUBS existente)
+builder.Services.AddDbContext<PubsContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// AutoMapper (mapeamento)
-builder.Services.AddAutoMapper(typeof(Program));
+// Services
+builder.Services.AddScoped<IPublisherService, PublisherService>();
+builder.Services.AddScoped<ITitleService, TitleService>();
+
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
 
 var app = builder.Build();
 
-// Configuração de Pipeline Htttp (Configura a documentação do Swagger).
+// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 app.UseCors("AllowAngular");
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
-
-// Inicializa o BD
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        var context = services.GetRequiredService<PubsContext>();
-        context.Database.EnsureCreated();
-        Console.WriteLine("Database initialized successfully!");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Ocorreu um erro ao inicializar o banco de dados: {ex.Message}");
-    }
-}
 
 app.Run();

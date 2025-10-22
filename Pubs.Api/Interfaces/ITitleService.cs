@@ -9,5 +9,6 @@ namespace Pubs.API.Interfaces
         Task<TitleDto> CreateTitleAsync(CreateTitleDto titleDto);
         Task UpdateTitleAsync(string id, CreateTitleDto titleDto);
         Task DeleteTitleAsync(string id);
+        Task<bool> SaveChangesAsync();
     }
 }

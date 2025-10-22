@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿// Controllers/PublishersController.cs
 using Microsoft.AspNetCore.Mvc;
 using Pubs.Api.DTOs;
 using Pubs.API.Interfaces;
@@ -21,35 +21,51 @@ namespace Pubs.API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<PublisherDto>> GetPublisher(string id)
         {
-            var publisher = await _publisherService.GetPublisherByIdAsync(id);
-            if (publisher == null)
-                return NotFound();
-            return Ok(publisher);
+            try
+            {
+                var publisher = await _publisherService.GetPublisherByIdAsync(id);
+                return Ok(publisher);
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         [HttpGet("{id}/titles")]
         public async Task<ActionResult<IEnumerable<TitleDto>>> GetPublisherTitles(string id)
         {
-            var titles = await _publisherService.GetPublisherTitlesAsync(id);
-            return Ok(titles);
+            try
+            {
+                var titles = await _publisherService.GetPublisherTitlesAsync(id);
+                return Ok(titles);
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         [HttpPost]
-        public async Task<ActionResult<PublisherDto>> CreatePublisher(CreatePublisherDto publisherDto)
+        public async Task<ActionResult<PublisherDto>> CreatePublisher([FromBody] CreatePublisherDto publisherDto)
         {
             try
             {
                 var createdPublisher = await _publisherService.CreatePublisherAsync(publisherDto);
                 return CreatedAtAction(nameof(GetPublisher), new { id = createdPublisher.PubId }, createdPublisher);
             }
-            catch (Exception ex)
+            catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erro interno: {ex.Message}");
             }
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdatePublisher(string id, UpdatePublisherDto publisherDto)
+        public async Task<IActionResult> UpdatePublisher(string id, [FromBody] UpdatePublisherDto publisherDto)
         {
             try
             {
@@ -78,9 +94,13 @@ namespace Pubs.API.Controllers
             {
                 return NotFound(ex.Message);
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Erro interno: {ex.Message}");
             }
         }
     }
