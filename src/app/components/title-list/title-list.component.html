@@ -1,0 +1,51 @@
+<div class="container-fluid">
+  <h2>Titles Management</h2>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="text-center">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = ''"></button>
+  </div>
+
+  <div *ngIf="!loading">
+    <table class="table table-striped table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Title ID</th>
+          <th>Title Name</th>
+          <th>Type</th>
+          <th>Price</th>
+          <th>Publisher</th>
+          <th>Published Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let title of titles">
+          <td><strong>{{ title.titleId }}</strong></td>
+          <td>{{ title.titleName }}</td>
+          <td>
+            <span class="badge bg-secondary">
+              {{ title.type }}
+            </span>
+          </td>
+          <td>{{ title.price | currency:'USD':'symbol':'1.2-2' }}</td>
+          <td>{{ title.publisherName }}</td>
+          <td>{{ title.pubDate | date:'mediumDate' }}</td>
+        </tr>
+        <tr *ngIf="titles.length === 0">
+          <td colspan="6" class="text-center text-muted py-4">
+            <i class="bi bi-book display-4"></i>
+            <p class="mt-2">No titles found</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

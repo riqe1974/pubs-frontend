@@ -1,0 +1,67 @@
+<!-- src/app/components/publisher-form/publisher-form.component.html -->
+<div class="publisher-form">
+  <form (ngSubmit)="onSubmit()" #publisherForm="ngForm">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="mb-3">
+          <label for="pubId" class="form-label">Publisher ID *</label>
+          <input type="text" class="form-control" id="pubId" 
+                 [(ngModel)]="publisher.pubId" name="pubId" 
+                 required maxlength="4">
+          <div class="form-text">Unique 4-character identifier</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="pubName" class="form-label">Publisher Name *</label>
+          <input type="text" class="form-control" id="pubName" 
+                 [(ngModel)]="publisher.pubName" name="pubName" 
+                 required maxlength="40">
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="mb-3">
+          <label for="city" class="form-label">City</label>
+          <input type="text" class="form-control" id="city" 
+                 [(ngModel)]="publisher.city" name="city" 
+                 maxlength="20">
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="state" class="form-label">State</label>
+              <input type="text" class="form-control" id="state" 
+                     [(ngModel)]="publisher.state" name="state" 
+                     maxlength="2">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="country" class="form-label">Country</label>
+              <input type="text" class="form-control" id="country" 
+                     [(ngModel)]="publisher.country" name="country" 
+                     maxlength="30">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-danger">
+      {{ error }}
+    </div>
+
+    <!-- Form Actions -->
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="submitting">
+        <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
+        {{ submitting ? 'Creating...' : 'Create Publisher' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,90 @@
+<!-- src/app/components/publisher-list/publisher-list.component.html -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-12">
+      <h2>Publishers Management</h2>
+      
+      <!-- Loading Spinner -->
+      <div *ngIf="loading" class="text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ error }}
+        <button type="button" class="btn-close" (click)="error = ''"></button>
+      </div>
+
+      <div class="row">
+        <!-- Publishers List -->
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Publishers</h5>
+              <button class="btn btn-light btn-sm" (click)="createNew()">
+                <i class="bi bi-plus-circle"></i> New Publisher
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <div class="list-group list-group-flush">
+                <button *ngFor="let publisher of publishers"
+                        class="list-group-item list-group-item-action"
+                        [class.active]="selectedPublisher?.pubId === publisher.pubId"
+                        (click)="selectPublisher(publisher)">
+                  <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1 text-truncate">{{ publisher.pubName }}</h6>
+                    <span class="badge bg-primary rounded-pill">{{ publisher.titlesCount }}</span>
+                  </div>
+                  <p class="mb-1 small text-muted">
+                    <i class="bi bi-geo-alt"></i> {{ publisher.city }}, {{ publisher.country }}
+                  </p>
+                  <small class="text-muted">ID: {{ publisher.pubId }}</small>
+                </button>
+                <div *ngIf="publishers.length === 0" class="list-group-item text-center text-muted">
+                  No publishers found
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Details/Form Panel -->
+        <div class="col-md-8">
+          <div class="card shadow-sm">
+            <div class="card-header bg-light">
+              <h5 class="mb-0">
+                {{ showCreateForm ? 'Create New Publisher' : 
+                   (selectedPublisher ? 'Publisher Details' : 'Select a Publisher') }}
+              </h5>
+            </div>
+            <div class="card-body">
+              <!-- Create Form -->
+              <app-publisher-form 
+                *ngIf="showCreateForm"
+                (saved)="onPublisherSaved($event)"
+                (cancel)="onCancel()">
+              </app-publisher-form>
+              
+              <!-- Details View -->
+              <app-publisher-details 
+                *ngIf="selectedPublisher && !showCreateForm"
+                [publisher]="selectedPublisher"
+                (deleted)="deletePublisher(selectedPublisher.pubId)"
+                (edit)="createNew()">
+              </app-publisher-details>
+
+              <!-- Empty State -->
+              <div *ngIf="!selectedPublisher && !showCreateForm" class="text-center text-muted py-5">
+                <i class="bi bi-building display-1"></i>
+                <h4>No Publisher Selected</h4>
+                <p>Select a publisher from the list or create a new one.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+
+.table th {
+  border-top: none;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 0.75em;
+  padding: 0.35em 0.65em;
+}
+
+/* Estilos para diferentes tipos de títulos */
+.badge-business {
+  background-color: #0d6efd;
+  color: white;
+}
+
+.badge-psychology {
+  background-color: #6f42c1;
+  color: white;
+}
+
+.badge-mod_cook {
+  background-color: #d63384;
+  color: white;
+}
+
+.badge-trad_cook {
+  background-color: #fd7e14;
+  color: white;
+}
+
+.badge-popular_comp {
+  background-color: #20c997;
+  color: white;
+}
+
+.badge-UNDECIDED {
+  background-color: #6c757d;
+  color: white;
+}
